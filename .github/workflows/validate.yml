@@ -13,8 +13,11 @@ jobs:
         with: { node-version: "22", cache: npm, cache-dependency-path: studio/package-lock.json }
       - name: Repo validator
         run: python3 scripts/validate.py && python3 scripts/talent.py && python3 scripts/gen_adlc_doc.py --check
-      - name: Script tests
-        run: pip install -q pytest pandas openpyxl python-docx pypdf numpy scipy statsmodels krippendorff && python3 -m pytest -q tests/
+      - name: Script tests (tests/test_visual_check.py drives a real Chromium through Python Playwright)
+        run: |
+          pip install -q pytest pandas openpyxl python-docx pypdf numpy scipy statsmodels krippendorff playwright==1.66.0
+          python3 -m playwright install --with-deps chromium
+          python3 -m pytest -q tests/
       - name: Behavioral evals (dry)
         run: python3 scripts/behavioral_evals.py all --provider dry --yes --skills 'skills/presales/*' --out evals/results/ci-dry  # dry spends nothing; the projection still prints
       - name: Agent evals (dry) — run every wired skill against its fixtures
